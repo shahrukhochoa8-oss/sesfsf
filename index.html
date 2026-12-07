@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>San Ignacio Library OS — Portal de Reservas</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- PANTALLA DE INICIO DE SESIÓN (SAAS SPLIT / CENTERED CARD) -->
+    <section id="login-view" class="login-container">
+        <div class="login-card">
+            <div class="brand-header">
+                <div class="brand-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                </div>
+                <span class="brand-pill">Universidad San Ignacio</span>
+            </div>
+            <h1>Inicia sesión en Biblioteca</h1>
+            <p class="login-subtitle">Gestiona préstamos de libros y salas de estudio en tiempo real.</p>
+            
+            <form id="login-form">
+                <div class="input-group">
+                    <label for="user-code">Código institucional</label>
+                    <input type="text" id="user-code" placeholder="Ej. U20261024" required>
+                </div>
+                <div class="input-group">
+                    <label for="user-email">Correo universitario</label>
+                    <input type="email" id="user-email" placeholder="estudiante@sanignacio.edu.pe" required>
+                </div>
+                <div class="input-group">
+                    <label for="user-pass">Contraseña</label>
+                    <input type="password" id="user-pass" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn-primary btn-full">Continuar al portal →</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- APLICACIÓN PRINCIPAL -->
+    <div id="app-view" class="app-wrapper hidden">
+        
+        <!-- TOP NAVBAR TIPO SAAS -->
+        <header class="top-header">
+            <div class="header-inner">
+                <div class="header-left">
+                    <div class="logo-mark">SI</div>
+                    <div class="header-titles">
+                        <h2>San Ignacio <span class="badge-beta">Biblioteca</span></h2>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <div class="user-chip">
+                        <span class="status-dot"></span>
+                        <span id="header-user-info"></span>
+                    </div>
+                    <button id="btn-logout" class="btn-ghost-sm">Salir</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- CONTENEDOR PRINCIPAL -->
+        <main class="main-content">
+
+            <!-- BARRA DE BÚSQUEDA Y FILTROS (COMMAND BAR) -->
+            <section id="sec-buscador" class="panel search-panel active-mobile-tab">
+                <div class="search-bar-wrapper">
+                    <div class="search-input-box">
+                        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                        <input type="text" id="search-input" placeholder="Buscar libro por nombre, código (LIB-101) o N° de sala...">
+                    </div>
+                    <div class="search-filters">
+                        <select id="filter-type" aria-label="Tipo de filtro">
+                            <option value="all">Filtro: Todos</option>
+                            <option value="book-code">Código de libro</option>
+                            <option value="book-name">Nombre de libro</option>
+                            <option value="room-num">Número de sala</option>
+                            <option value="room-floor">Piso de sala</option>
+                        </select>
+                        <select id="filter-floor" class="hidden" aria-label="Seleccionar piso">
+                            <option value="">Todos los pisos</option>
+                            <option value="1">Piso 1</option>
+                            <option value="2">Piso 2</option>
+                            <option value="3">Piso 3</option>
+                        </select>
+                        <button id="btn-clear-search" class="btn-secondary">Limpiar</button>
+                    </div>
+                </div>
+
+                <!-- Resultados unificados solo visibles en pestaña Buscador de Móvil -->
+                <div id="mobile-search-results" class="mobile-only-results"></div>
+            </section>
+
+            <!-- GRID DE 3 PANELES (ESCRITORIO) -->
+            <div class="dashboard-grid">
+
+                <!-- PANEL 1: LIBROS DISPONIBLES -->
+                <section id="sec-libros" class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title-group">
+                            <h3>Libros disponibles</h3>
+                            <p class="panel-desc">Catálogo listo para préstamo inmediato</p>
+                        </div>
+                        <span id="count-books" class="counter-pill">0</span>
+                    </div>
+                    <div id="books-list" class="items-container"></div>
+                </section>
+
+                <!-- PANEL 2: SALAS DE ESTUDIO DISPONIBLES -->
+                <section id="sec-salas" class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title-group">
+                            <h3>Salas de estudio</h3>
+                            <p class="panel-desc">Espacios grupales e individuales por piso</p>
+                        </div>
+                        <span id="count-rooms" class="counter-pill">0</span>
+                    </div>
+                    <div id="rooms-list" class="items-container"></div>
+                </section>
+
+                <!-- PANEL 3: HISTORIAL Y ESTADO -->
+                <section id="sec-historial" class="panel panel-full-row">
+                    <div class="panel-header">
+                        <div class="panel-title-group">
+                            <h3>Historial y vencimientos</h3>
+                            <p class="panel-desc">Tus reservas activas y libros próximos a devolver</p>
+                        </div>
+                        <div class="segmented-control">
+                            <button class="h-tab active" data-htab="all">Todos</button>
+                            <button class="h-tab" data-htab="books">Libros</button>
+                            <button class="h-tab" data-htab="rooms">Salas</button>
+                            <button class="h-tab warning-tab" data-htab="due-soon">Prontos a devolver</button>
+                        </div>
+                    </div>
+                    <div id="history-list" class="history-container"></div>
+                </section>
+
+            </div>
+        </main>
+
+        <!-- BARRA DE NAVEGACIÓN INFERIOR (4 BOTONES EN MÓVIL) -->
+        <nav class="mobile-bottom-nav">
+            <button class="nav-btn active" data-target="sec-buscador">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <span>Buscador</span>
+            </button>
+            <button class="nav-btn" data-target="sec-salas">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg>
+                <span>Salas</span>
+            </button>
+            <button class="nav-btn" data-target="sec-libros">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                <span>Libros</span>
+            </button>
+            <button class="nav-btn" data-target="sec-historial">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span>Historial</span>
+            </button>
+        </nav>
+
+    </div>
+
+    <!-- MODAL SAAS DE RESERVA -->
+    <div id="reservation-modal" class="modal-backdrop hidden">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="modal-title">Confirmar Reserva</h3>
+                <span class="modal-badge">San Ignacio</span>
+            </div>
+            
+            <div id="modal-item-details" class="modal-details"></div>
+
+            <!-- Campo para Libro -->
+            <div id="modal-book-section" class="modal-field hidden">
+                <label>Plazo límite de devolución:</label>
+                <div id="book-deadline-text" class="highlight-box"></div>
+            </div>
+
+            <!-- Campo para Sala -->
+            <div id="modal-room-section" class="modal-field hidden">
+                <label for="room-schedule-select">Horario disponible para reserva:</label>
+                <select id="room-schedule-select"></select>
+            </div>
+
+            <div class="email-notice">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                <span>Se le enviará un recordatorio a su correo</span>
+            </div>
+
+            <div class="modal-actions">
+                <button id="btn-cancel-modal" class="btn-secondary">Cancelar</button>
+                <button id="btn-confirm-modal" class="btn-primary">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
